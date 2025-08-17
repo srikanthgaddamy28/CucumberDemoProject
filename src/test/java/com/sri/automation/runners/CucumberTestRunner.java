@@ -10,13 +10,13 @@ import org.testng.annotations.DataProvider;
     tags = "@smoke",
     plugin = {
         "pretty",
-        "html:test-output/cucumber-reports",
-        "json:test-output/cucumber-reports/Cucumber.json",
-        "junit:test-output/cucumber-reports/Cucumber.xml",
-        "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"
+        "com.sri.automation.listeners.WordDocumentListener",
+        "html:test-output/cucumber-reports/smoke.html",
+        "json:test-output/qmetry-reports/Cucumber.json",
+        "junit:test-output/cucumber-reports/Cucumber.xml"
     },
     monochrome = true,
-    publish = true
+    publish = false
 )
 public class CucumberTestRunner extends AbstractTestNGCucumberTests {
     

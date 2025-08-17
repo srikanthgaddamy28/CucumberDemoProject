@@ -22,10 +22,9 @@ automation:
     retry-count: 1
     
   reporting:
-    extent:
+    qmetry:
       enabled: true
-      path: "test-output/extent-reports"
-      theme: "standard"
+      path: "test-output/qmetry-reports"
     screenshots:
       enabled: true
       path: "test-output/screenshots"
@@ -33,7 +32,7 @@ automation:
       on-success: false
     word-documents:
       enabled: true
-      path: "test-output/word-reports"
+      path: "REPORT_DIR"
       include-screenshots: true
     cucumber:
       enabled: true

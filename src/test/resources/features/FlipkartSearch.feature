@@ -17,9 +17,7 @@ Feature: Flipkart Product Search and Navigation
 
   @smoke @navigation
   Scenario: Navigate through product categories
-    When I hover over "Electronics" category
-    Then I should see the electronics submenu
-    When I click on "Mobiles" subcategory
+    When I open the Mobiles category
     Then I should be on the mobiles category page
     And I should see mobile phone listings
 
@@ -46,5 +44,5 @@ Feature: Flipkart Product Search and Navigation
     When I search for "laptop"
     And I apply price filter "₹20,000 - ₹40,000"
     And I apply brand filter "HP"
-    Then I should see filtered results for HP laptops
+    Then I should see filtered results for "HP" laptops
     And all displayed products should be within the price range

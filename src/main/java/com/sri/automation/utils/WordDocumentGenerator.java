@@ -6,7 +6,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -15,21 +18,10 @@ import java.util.List;
 
 public class WordDocumentGenerator {
     private static final Logger logger = LogManager.getLogger(WordDocumentGenerator.class);
-    private static final String REPORTS_DIR = "test-output/word-reports/";
+    private static final Path REPORT_DIR = Path.of("REPORT_DIR");
     private XWPFDocument document;
     private List<TestStepResult> testSteps;
     private String testName;
-    
-    static {
-        createReportsDirectory();
-    }
-    
-    private static void createReportsDirectory() {
-        java.io.File directory = new java.io.File(REPORTS_DIR);
-        if (!directory.exists()) {
-            directory.mkdirs();
-        }
-    }
     
     public WordDocumentGenerator(String testName) {
         this.testName = testName;
@@ -127,7 +119,7 @@ public class WordDocumentGenerator {
         }
     }
     
-    public void generateSummary() {
+    public void generateSummary(String overallStatus) {
         long passCount = testSteps.stream().filter(step -> "PASS".equalsIgnoreCase(step.getStatus())).count();
         long failCount = testSteps.stream().filter(step -> "FAIL".equalsIgnoreCase(step.getStatus())).count();
         long totalSteps = testSteps.size();
@@ -151,26 +143,35 @@ public class WordDocumentGenerator {
         summaryTable.getRow(2).getCell(0).setText("Failed Steps");
         summaryTable.getRow(2).getCell(1).setText(String.valueOf(failCount));
         
-        String overallStatus = failCount > 0 ? "FAIL" : "PASS";
         summaryTable.getRow(3).getCell(0).setText("Overall Status");
         summaryTable.getRow(3).getCell(1).setText(overallStatus);
     }
     
-    public String saveDocument() {
+    public String saveDocument(String overallStatus) {
         try {
-            generateSummary();
+            generateSummary(overallStatus);
             
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
-            String fileName = testName.replaceAll("[^a-zA-Z0-9]", "_") + "_" + timestamp + ".docx";
-            String filePath = REPORTS_DIR + fileName;
-            
-            FileOutputStream out = new FileOutputStream(filePath);
-            document.write(out);
-            out.close();
-            document.close();
-            
+            Files.createDirectories(REPORT_DIR);
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS"));
+            String baseName = testName.replaceAll("[^\\p{L}\\p{N}_-]+", "_") + "_" + timestamp;
+            Path filePath;
+            int suffix = 0;
+            while (true) {
+                String name = baseName + (suffix == 0 ? "" : "_" + suffix) + ".docx";
+                try {
+                    filePath = Files.createFile(REPORT_DIR.resolve(name));
+                    break;
+                } catch (FileAlreadyExistsException e) {
+                    suffix++;
+                }
+            }
+
+            try (XWPFDocument report = document; OutputStream out = Files.newOutputStream(filePath)) {
+                report.write(out);
+            }
+
             logger.info("Word document generated successfully: {}", filePath);
-            return filePath;
+            return filePath.toString();
             
         } catch (IOException e) {
             logger.error("Failed to save Word document for test: {}", testName, e);

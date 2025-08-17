@@ -1,7 +1,6 @@
 package com.sri.automation.listeners;
 
 import com.sri.automation.utils.ScreenshotUtils;
-import com.sri.automation.utils.WebDriverManager;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 import org.apache.logging.log4j.LogManager;
@@ -14,10 +13,7 @@ public class ScreenshotListener implements ITestListener {
     public void onTestFailure(ITestResult result) {
         try {
             String testName = result.getMethod().getMethodName();
-            String screenshotPath = ScreenshotUtils.captureScreenshotOnFailure(
-                WebDriverManager.getDriver(), 
-                testName
-            );
+            String screenshotPath = ScreenshotUtils.getResultScreenshot(result);
             
             if (screenshotPath != null) {
                 System.setProperty("screenshot.path", screenshotPath);
@@ -32,10 +28,7 @@ public class ScreenshotListener implements ITestListener {
     public void onTestSuccess(ITestResult result) {
         try {
             String testName = result.getMethod().getMethodName();
-            String screenshotPath = ScreenshotUtils.captureScreenshot(
-                WebDriverManager.getDriver(), 
-                testName
-            );
+            String screenshotPath = ScreenshotUtils.getResultScreenshot(result);
             
             if (screenshotPath != null) {
                 logger.info("Screenshot captured for passed test: {} at {}", testName, screenshotPath);

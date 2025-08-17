@@ -10,13 +10,13 @@ import org.testng.annotations.DataProvider;
     tags = "@regression",
     plugin = {
         "pretty",
-        "html:test-output/cucumber-reports/regression",
-        "json:test-output/cucumber-reports/CucumberRegression.json",
-        "junit:test-output/cucumber-reports/CucumberRegression.xml",
-        "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"
+        "com.sri.automation.listeners.WordDocumentListener",
+        "html:test-output/cucumber-reports/regression.html",
+        "json:test-output/qmetry-reports/CucumberRegression.json",
+        "junit:test-output/cucumber-reports/CucumberRegression.xml"
     },
     monochrome = true,
-    publish = true
+    publish = false
 )
 public class CucumberRegressionRunner extends AbstractTestNGCucumberTests {
     

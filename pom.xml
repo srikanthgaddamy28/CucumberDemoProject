@@ -18,9 +18,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <selenium.version>4.15.0</selenium.version>
         <testng.version>7.8.0</testng.version>
+        <testng.suite>testng.xml</testng.suite>
         <cucumber.version>7.14.0</cucumber.version>
-        <extent.version>5.0.9</extent.version>
-        <webdrivermanager.version>5.5.3</webdrivermanager.version>
+        <webdrivermanager.version>6.2.0</webdrivermanager.version>
         <apache.poi.version>5.2.4</apache.poi.version>
         <log4j.version>2.20.0</log4j.version>
     </properties>
@@ -66,24 +66,6 @@
             <version>${cucumber.version}</version>
         </dependency>
 
-        <!-- Extent Reports -->
-        <dependency>
-            <groupId>com.aventstack</groupId>
-            <artifactId>extentreports</artifactId>
-            <version>${extent.version}</version>
-        </dependency>
-	<!-- https://mvnrepository.com/artifact/com.aventstack/extentreports -->
-		<dependency>
-    		<groupId>com.aventstack</groupId>
-    		<artifactId>extentreports</artifactId>
-    		<version>5.1.2</version>
-		</dependency>
-<!-- https://mvnrepository.com/artifact/io.github.bonigarcia/webdrivermanager -->
-		<dependency>
-    		<groupId>io.github.bonigarcia</groupId>
-    		<artifactId>webdrivermanager</artifactId>
-    		<version>6.2.0</version>
-		</dependency>
         <!-- Apache POI for Word Document Generation -->
         <dependency>
             <groupId>org.apache.poi</groupId>
@@ -120,7 +102,7 @@
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.11.0</version>
+            <version>2.16.1</version>
         </dependency>
 
         <!-- JSON Simple for JSON parsing -->
@@ -151,7 +133,7 @@
                 <version>3.1.2</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>testng.xml</suiteXmlFile>
+                        <suiteXmlFile>${testng.suite}</suiteXmlFile>
                     </suiteXmlFiles>
                     <systemPropertyVariables>
                         <browser>${browser}</browser>
@@ -190,9 +172,9 @@
                         <configuration>
                             <projectName>SriAIDemoProject</projectName>
                             <outputDirectory>${project.build.directory}/cucumber-reports</outputDirectory>
-                            <inputDirectory>${project.build.directory}/cucumber-reports</inputDirectory>
+                            <inputDirectory>${project.basedir}/test-output/qmetry-reports</inputDirectory>
                             <jsonFiles>
-                                <param>**/*.json</param>
+                                <param>Cucumber.json</param>
                             </jsonFiles>
                         </configuration>
                     </execution>

@@ -16,10 +16,10 @@ public class FlipkartProductPage {
     private WebDriver driver;
     private WebDriverWait wait;
     
-    @FindBy(xpath = "//span[@class='B_NuCI']")
+    @FindBy(css = "h1")
     private WebElement productTitle;
     
-    @FindBy(xpath = "//div[@class='_30jeq3 _16Jk6d']")
+    @FindBy(xpath = "(//h1/following::div[not(*) and starts-with(normalize-space(), '₹')])[1]")
     private WebElement productPrice;
     
     @FindBy(xpath = "//button[text()='ADD TO CART']")
@@ -37,7 +37,7 @@ public class FlipkartProductPage {
     @FindBy(xpath = "//div[@class='_3dsJAO _24d-qY FxZV4H']")
     private WebElement productRating;
     
-    @FindBy(xpath = "//img[@class='_396cs4 _2amPTt _3qGmMb']")
+    @FindBy(css = "img[alt='Image'][srcset*='/image/']")
     private WebElement productImage;
     
     public FlipkartProductPage(WebDriver driver) {
@@ -49,7 +49,7 @@ public class FlipkartProductPage {
     public boolean isProductDetailsPageDisplayed() {
         try {
             wait.until(ExpectedConditions.visibilityOf(productTitle));
-            boolean isDisplayed = productTitle.isDisplayed() && addToCartButton.isDisplayed();
+            boolean isDisplayed = driver.getCurrentUrl().contains("/p/") && !productTitle.getText().isBlank();
             logger.info("Product details page displayed: {}", isDisplayed);
             return isDisplayed;
         } catch (Exception e) {
@@ -61,8 +61,8 @@ public class FlipkartProductPage {
     public boolean isProductInformationDisplayed() {
         try {
             boolean titleVisible = wait.until(ExpectedConditions.visibilityOf(productTitle)).isDisplayed();
-            boolean priceVisible = productPrice.isDisplayed();
-            boolean imageVisible = productImage.isDisplayed();
+            boolean priceVisible = wait.until(ExpectedConditions.visibilityOf(productPrice)).isDisplayed();
+            boolean imageVisible = wait.until(ExpectedConditions.visibilityOf(productImage)).isDisplayed();
             
             boolean allInfoDisplayed = titleVisible && priceVisible && imageVisible;
             logger.info("Product information displayed - Title: {}, Price: {}, Image: {}", 

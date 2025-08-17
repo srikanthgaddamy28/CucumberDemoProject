@@ -1,6 +1,5 @@
 package com.sri.automation.utils;
 
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -10,8 +9,6 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.time.Duration;
 
 public class WebDriverManager {
     private static final Logger logger = LogManager.getLogger(WebDriverManager.class);
@@ -23,7 +20,7 @@ public class WebDriverManager {
             
             switch (browserName.toLowerCase()) {
                 case "chrome":
-                    WebDriverManager.chromedriver().setup();
+                    io.github.bonigarcia.wdm.WebDriverManager.chromedriver().setup();
                     ChromeOptions chromeOptions = new ChromeOptions();
                     chromeOptions.addArguments("--start-maximized");
                     chromeOptions.addArguments("--disable-notifications");
@@ -32,7 +29,7 @@ public class WebDriverManager {
                     break;
                     
                 case "chrome-headless":
-                    WebDriverManager.chromedriver().setup();
+                    io.github.bonigarcia.wdm.WebDriverManager.chromedriver().setup();
                     ChromeOptions headlessOptions = new ChromeOptions();
                     headlessOptions.addArguments("--headless");
                     headlessOptions.addArguments("--no-sandbox");
@@ -42,13 +39,13 @@ public class WebDriverManager {
                     break;
                     
                 case "firefox":
-                    WebDriverManager.firefoxdriver().setup();
+                    io.github.bonigarcia.wdm.WebDriverManager.firefoxdriver().setup();
                     FirefoxOptions firefoxOptions = new FirefoxOptions();
                     webDriver = new FirefoxDriver(firefoxOptions);
                     break;
                     
                 case "edge":
-                    WebDriverManager.edgedriver().setup();
+                    io.github.bonigarcia.wdm.WebDriverManager.edgedriver().setup();
                     EdgeOptions edgeOptions = new EdgeOptions();
                     webDriver = new EdgeDriver(edgeOptions);
                     break;
@@ -57,8 +54,8 @@ public class WebDriverManager {
                     throw new IllegalArgumentException("Browser not supported: " + browserName);
             }
             
-            webDriver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-            webDriver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
+//            webDriver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+//            webDriver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
             driver.set(webDriver);
             
             logger.info("WebDriver initialized successfully for browser: {}", browserName);

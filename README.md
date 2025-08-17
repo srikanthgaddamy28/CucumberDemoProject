@@ -7,7 +7,7 @@ A comprehensive Maven-based automation framework for testing Flipkart website us
 - **Selenium WebDriver** integration with automatic driver management
 - **Cucumber BDD** framework for readable test scenarios
 - **TestNG** for test execution and parallel testing
-- **Extent Reports** for beautiful HTML reporting
+- **Cucumber JSON** for QMetry automation import
 - **Word Document Generation** with step-by-step test documentation
 - **Screenshot Capture** on test pass/fail
 - **CI/CD Pipeline** ready with GitHub Actions
@@ -32,8 +32,6 @@ SriAIDemoProject/
 │       │   └── stepdefinitions/    # Cucumber step definitions
 │       └── resources/
 │           ├── features/           # Cucumber feature files
-│           ├── extent.properties   # Extent report configuration
-│           └── extent-config.xml   # Extent report styling
 ├── .github/workflows/
 │   └── ci-cd.yml                   # GitHub Actions pipeline
 ├── pom.xml                         # Maven dependencies
@@ -52,7 +50,6 @@ SriAIDemoProject/
 - **Selenium WebDriver** 4.15.0
 - **TestNG** 7.8.0
 - **Cucumber** 7.14.0
-- **Extent Reports** 5.0.9
 - **Apache POI** 5.2.4 (for Word documents)
 - **WebDriverManager** 5.5.3
 - **Log4j** 2.20.0
@@ -90,9 +87,9 @@ mvn clean test -Dbrowser=chrome-headless -Denvironment=cicd -Pcicd
 ### 4. View Reports
 
 After test execution, reports are generated in:
-- **Extent Reports**: `test-output/extent-reports/`
+- **QMetry import files**: `test-output/qmetry-reports/`
 - **Cucumber Reports**: `test-output/cucumber-reports/`
-- **Word Documents**: `test-output/word-reports/`
+- **Word Documents**: `REPORT_DIR/`
 - **Screenshots**: `test-output/screenshots/`
 - **Logs**: `test-output/logs/`
 
@@ -110,11 +107,9 @@ After test execution, reports are generated in:
 
 ## 📊 Reporting Features
 
-### 1. Extent Reports
-- Beautiful HTML reports with charts and graphs
-- Screenshot attachment on test failures
-- Test execution timeline
-- System information
+### 1. QMetry import
+
+Run the XML suite with `mvn -Dtestng.suite=TestNGRunner.xml test`. Select the Cucumber framework in QMetry automation import and upload `test-output/qmetry-reports/Cucumber.json`. The regression and standalone search runners write `CucumberRegression.json` and `FlipkartSearch.json` respectively.
 
 ### 2. Word Document Reports
 - Step-by-step test execution documentation
