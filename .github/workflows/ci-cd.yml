@@ -57,6 +57,9 @@ jobs:
       - name: Package reports for email
         if: always()
         run: |
+          mkdir -p REPORT_DIR
+          zip -qr REPORT_DIR.zip REPORT_DIR
+
           mkdir -p email-report
           for path in \
             target/cucumber-reports \
@@ -85,6 +88,7 @@ jobs:
             test-output/screenshots/
             test-output/logs/
             REPORT_DIR/
+            REPORT_DIR.zip
             cucumber-test-reports.zip
           if-no-files-found: warn
           retention-days: 14
@@ -123,10 +127,11 @@ jobs:
           body: |
             The GitHub Actions test run has completed.
 
-            Download the attached cucumber-test-reports.zip for the generated reports and diagnostics.
+            The attached REPORT_DIR.zip contains the Word document report for each testcase that ran.
+            Download cucumber-test-reports.zip from the workflow run for all generated reports and diagnostics.
             The run and downloadable GitHub artifact are also available here:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          attachments: cucumber-test-reports.zip
+          attachments: REPORT_DIR.zip
 
       - name: Explain email setup when SMTP is missing
         if: always() && steps.email-config.outputs.configured != 'true'
@@ -144,5 +149,5 @@ jobs:
             echo "## Test reports"
             echo ""
             echo "Download the **cucumber-test-reports** artifact from this workflow run's **Artifacts** section."
-            echo "It contains the Cucumber HTML/JSON/XML reports, Word reports, screenshots, logs, Surefire results, and a ZIP copy of generated reports."
+            echo "It contains REPORT_DIR.zip (all testcase Word reports) plus Cucumber HTML/JSON/XML reports, screenshots, logs, Surefire results, and a ZIP copy of generated reports."
           } >> "$GITHUB_STEP_SUMMARY"

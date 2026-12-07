@@ -155,7 +155,7 @@ The GitHub Actions workflow runs the smoke suite in headless Chrome on pushes an
 3. Extract the archive and open `target/cucumber-reports/overview-features.html` for the Cucumber summary, or review the HTML, JSON, XML, Word, screenshot, log, and Surefire reports in their respective folders.
 
 ### Email CI Reports
-The workflow emails `cucumber-test-reports.zip` after each run (including failed test runs) to `srikanthgaddamy28@gmail.com` by default. Configure these repository **Settings → Secrets and variables → Actions → Secrets** before email can be sent:
+The workflow emails `REPORT_DIR.zip` after each run (including failed test runs) to `srikanthgaddamy28@gmail.com` by default. The ZIP contains the Word report for each testcase that ran. Download the broader `cucumber-test-reports` artifact from the Actions run for all additional diagnostics. Configure these repository **Settings → Secrets and variables → Actions → Secrets** before email can be sent:
 
 - `SMTP_SERVER` — for Gmail, `smtp.gmail.com`
 - `SMTP_PORT` — for Gmail, `465`
