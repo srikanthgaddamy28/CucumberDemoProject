@@ -2200,3 +2200,21 @@ Session ID: 8e44fd7699b5d0cde1e0109283fed4ca
 2026-12-07 12:52:00.870 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WebDriverManager - WebDriver quit successfully
 2026-12-07 12:52:01.036 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WordDocumentGenerator - Word document generated successfully: REPORT_DIR/Navigate_through_product_categories_2026-12-07_12-52-00-885.docx
 2026-12-07 12:52:01.037 [TestNG-PoolService-0] INFO  com.sri.automation.listeners.ScreenshotListener - Screenshot captured for passed test: runScenario at test-output/screenshots/Navigate_through_product_categories_2026-12-07_12-52-00-773.png
+2026-12-07 13:01:11.472 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WebDriverManager - WebDriver initialized successfully for browser: chrome
+2026-12-07 13:01:11.473 [TestNG-PoolService-0] INFO  com.sri.automation.stepdefinitions.Hooks - Test setup completed for scenario: Navigate through product categories
+2026-12-07 13:01:15.122 [TestNG-PoolService-0] INFO  com.sri.automation.pages.FlipkartHomePage - Navigated to Flipkart homepage
+2026-12-07 13:01:15.844 [TestNG-PoolService-0] INFO  com.sri.automation.pages.FlipkartHomePage - Closed login modal
+2026-12-07 13:01:15.882 [TestNG-PoolService-0] INFO  com.sri.automation.stepdefinitions.FlipkartStepDefinitions - Successfully navigated to Flipkart homepage
+2026-12-07 13:01:16.198 [TestNG-PoolService-0] INFO  com.sri.automation.utils.ScreenshotUtils - Screenshot captured: test-output/screenshots/aa7a2924-3ac5-4453-ae20-43530b47902f_2026-12-07_13-01-16-195.png
+2026-12-07 13:01:16.224 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WordDocumentGenerator - Screenshot added to Word document: test-output/screenshots/aa7a2924-3ac5-4453-ae20-43530b47902f_2026-12-07_13-01-16-195.png
+2026-12-07 13:01:16.873 [TestNG-PoolService-0] INFO  com.sri.automation.utils.ScreenshotUtils - Screenshot captured: test-output/screenshots/203ad64c-1211-443e-9656-7d2fbf7c4c73_2026-12-07_13-01-16-872.png
+2026-12-07 13:01:16.876 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WordDocumentGenerator - Screenshot added to Word document: test-output/screenshots/203ad64c-1211-443e-9656-7d2fbf7c4c73_2026-12-07_13-01-16-872.png
+2026-12-07 13:01:17.017 [TestNG-PoolService-0] INFO  com.sri.automation.utils.ScreenshotUtils - Screenshot captured: test-output/screenshots/47cae309-b34b-4615-a412-72457e89e90b_2026-12-07_13-01-17-017.png
+2026-12-07 13:01:17.019 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WordDocumentGenerator - Screenshot added to Word document: test-output/screenshots/47cae309-b34b-4615-a412-72457e89e90b_2026-12-07_13-01-17-017.png
+2026-12-07 13:01:17.885 [TestNG-PoolService-0] INFO  com.sri.automation.utils.ScreenshotUtils - Screenshot captured: test-output/screenshots/439606e3-144d-4ca1-b761-39964644ee78_2026-12-07_13-01-17-884.png
+2026-12-07 13:01:17.887 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WordDocumentGenerator - Screenshot added to Word document: test-output/screenshots/439606e3-144d-4ca1-b761-39964644ee78_2026-12-07_13-01-17-884.png
+2026-12-07 13:01:18.172 [TestNG-PoolService-0] INFO  com.sri.automation.stepdefinitions.Hooks - Scenario passed: Navigate through product categories
+2026-12-07 13:01:18.419 [TestNG-PoolService-0] INFO  com.sri.automation.utils.ScreenshotUtils - Screenshot captured: test-output/screenshots/Navigate_through_product_categories_2026-12-07_13-01-18-418.png
+2026-12-07 13:01:18.518 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WebDriverManager - WebDriver quit successfully
+2026-12-07 13:01:18.729 [TestNG-PoolService-0] INFO  com.sri.automation.utils.WordDocumentGenerator - Word document generated successfully: REPORT_DIR/Navigate_through_product_categories_2026-12-07_13-01-18-533.docx
+2026-12-07 13:01:18.730 [TestNG-PoolService-0] INFO  com.sri.automation.listeners.ScreenshotListener - Screenshot captured for passed test: runScenario at test-output/screenshots/Navigate_through_product_categories_2026-12-07_13-01-18-418.png

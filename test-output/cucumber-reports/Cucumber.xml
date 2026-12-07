@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="Cucumber" time="7.125" tests="1" skipped="0" failures="0" errors="0">
-<testcase classname="Flipkart Product Search and Navigation" name="Navigate through product categories" time="6.896">
+<testsuite name="Cucumber" time="8.673" tests="1" skipped="0" failures="0" errors="0">
+<testcase classname="Flipkart Product Search and Navigation" name="Navigate through product categories" time="8.393">
 <system-out><![CDATA[
 Given I am on the Flipkart homepage.........................................passed
 When I open the Mobiles category............................................passed
