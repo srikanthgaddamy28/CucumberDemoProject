@@ -1,23 +1,16 @@
-name: CI
+
+name: Cucumber Automation CI/CD
 
 on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
-    inputs:
-      report_email:
-        description: "Report recipient email address(es), comma-separated"
-        required: false
-        default: "srikanthgaddamy28@gmail.com"
-        type: string
-      report_environment:
-        description: "GitHub Environment used for branch-specific report settings (defaults to selected branch)"
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -28,15 +21,17 @@ concurrency:
 
 jobs:
   test:
-    name: Run Cucumber tests
+    name: Run Cucumber Automation Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ inputs.report_environment || github.base_ref || github.ref_name }}
 
     steps:
+
+      # Step 1: Checkout source code
       - name: Check out repository
         uses: actions/checkout@v4
 
+      # Step 2: Install Java
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -44,105 +39,117 @@ jobs:
           java-version: "11"
           cache: maven
 
+      # Step 3: Install Chrome
       - name: Set up Chrome
         uses: browser-actions/setup-chrome@v1
 
-      - name: Run tests and generate reports
-        run: >-
-          mvn --batch-mode --no-transfer-progress clean verify
-          -Pcicd
-          -Dbrowser=chrome-headless
-          -Denvironment=cicd
-
-      - name: Package reports for email
-        if: always()
+      # Step 4: Execute automation test cases
+      - name: Run Cucumber tests
         run: |
-          mkdir -p email-report
-          for path in \
-            target/cucumber-reports \
-            target/surefire-reports \
-            test-output/cucumber-reports \
-            test-output/qmetry-reports \
-            test-output/screenshots \
-            test-output/logs \
-            REPORT_DIR; do
-            if [ -e "$path" ]; then
-              cp -R "$path" email-report/
-            fi
-          done
-          zip -qr cucumber-test-reports.zip email-report
+          mvn --batch-mode --no-transfer-progress clean verify \
+            -Pcicd \
+            -Dbrowser=chrome-headless \
+            -Denvironment=cicd
 
-      - name: Upload test reports and diagnostics
+      # Step 5: Create REPORT_DIR.ZIP
+      - name: Package REPORT_DIR
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -d "REPORT_DIR" ] && \
+             [ -n "$(find REPORT_DIR -type f -print -quit)" ]; then
+            zip -qr REPORT_DIR.ZIP REPORT_DIR
+            echo "REPORT_DIR.ZIP created successfully"
+            ls -lh REPORT_DIR.ZIP
+          else
+            echo "::error::REPORT_DIR is missing or empty"
+            exit 1
+          fi
+
+      # Step 6: Upload reports to GitHub
+      - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cucumber-test-reports
+          name: Cucumber-Test-Reports
           path: |
+            REPORT_DIR.ZIP
+            REPORT_DIR/
             target/cucumber-reports/
             target/surefire-reports/
-            test-output/cucumber-reports/
-            test-output/qmetry-reports/
-            test-output/screenshots/
-            test-output/logs/
-            REPORT_DIR/
-            cucumber-test-reports.zip
+            test-output/
           if-no-files-found: warn
           retention-days: 14
 
+      # Step 7: Validate Gmail configuration
       - name: Check email configuration
-        id: email-config
-        if: always()
+        if: ${{ success() && github.event_name != 'pull_request' }}
         env:
-          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
-          if [ -n "$SMTP_SERVER" ] && [ -n "$SMTP_PORT" ] \
-            && [ -n "$SMTP_USERNAME" ] && [ -n "$SMTP_PASSWORD" ] \
-            && [ -n "$SMTP_FROM" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Report email was not sent. Configure SMTP_SERVER, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM under Settings > Secrets and variables > Actions."
+          if [ -z "$SMTP_USERNAME" ] || [ -z "$SMTP_PASSWORD" ]; then
+            echo "::error::Gmail SMTP secrets are not configured"
+            exit 1
           fi
 
-      - name: Email reports
-        if: always() && steps.email-config.outputs.configured == 'true'
+      # Step 8: Send email after successful execution
+      - name: Send automation reports via Gmail
+        if: ${{ success() && github.event_name != 'pull_request' }}
         uses: dawidd6/action-send-mail@v3
         with:
-          server_address: ${{ secrets.SMTP_SERVER }}
-          server_port: ${{ secrets.SMTP_PORT }}
+          server_address: smtp.gmail.com
+          server_port: 465
           secure: true
+
           username: ${{ secrets.SMTP_USERNAME }}
           password: ${{ secrets.SMTP_PASSWORD }}
-          from: ${{ secrets.SMTP_FROM }}
-          to: ${{ inputs.report_email || vars.CI_REPORT_EMAIL || 'srikanthgaddamy28@gmail.com' }}
-          subject: "${{ github.workflow }} run #${{ github.run_number }} - ${{ job.status }}"
+
+          from: ${{ secrets.SMTP_USERNAME }}
+          to: srikanthgaddamy28@gmail.com
+
+          subject: "SUCCESS - Cucumber Automation Report - Build #${{ github.run_number }}"
+
           body: |
-            The GitHub Actions test run has completed.
+            Hi Srikanth,
 
-            The attached cucumber-test-reports.zip contains the generated reports, including Word documents for testcases that ran.
-            The run and downloadable GitHub artifact are also available here:
+            The Cucumber Automation pipeline has completed successfully.
+
+            Execution Details:
+            ----------------------------------------
+            Status     : SUCCESS
+            Repository : ${{ github.repository }}
+            Branch     : ${{ github.ref_name }}
+            Build No   : ${{ github.run_number }}
+            Triggered  : ${{ github.actor }}
+            Browser    : Chrome Headless
+            Environment: CICD
+            ----------------------------------------
+
+            Please find the attached REPORT_DIR.ZIP file
+            containing the automation execution reports.
+
+            GitHub Actions Execution URL:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          attachments: cucumber-test-reports.zip
 
-      - name: Explain email setup when SMTP is missing
-        if: always() && steps.email-config.outputs.configured != 'true'
-        run: |
-          {
-            echo "## Email delivery is not configured"
-            echo ""
-            echo "The report artifact was uploaded, but no email was sent. Configure SMTP_SERVER, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM repository Actions secrets to enable email."
-          } >> "$GITHUB_STEP_SUMMARY"
+            Thanks & Regards,
+            GitHub Actions
+            Automation Testing Team
 
-      - name: Add report download instructions
+          attachments: REPORT_DIR.ZIP
+
+      # Step 9: Display execution summary
+      - name: Add execution summary
         if: always()
         run: |
           {
-            echo "## Test reports"
+            echo "## Cucumber Automation Execution"
             echo ""
-            echo "Download the **cucumber-test-reports** artifact from this workflow run's **Artifacts** section."
-            echo "It contains Cucumber HTML/JSON/XML reports, Word documents for testcases that ran, screenshots, logs, Surefire results, and a ZIP copy of generated reports."
+            echo "- Status: ${{ job.status }}"
+            echo "- Build: ${{ github.run_number }}"
+            echo "- Branch: ${{ github.ref_name }}"
+            echo "- Browser: Chrome Headless"
+            echo "- Report: REPORT_DIR.ZIP"
+            echo "- Email Recipient: srikanthgaddamy28@gmail.com"
+            echo ""
+            echo "Download available reports from the Artifacts section."
           } >> "$GITHUB_STEP_SUMMARY"
