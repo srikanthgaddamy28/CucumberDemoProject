@@ -8,6 +8,16 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      report_email:
+        description: "Report recipient email address(es), comma-separated"
+        required: false
+        default: "srikanthgaddamy28@gmail.com"
+        type: string
+      report_environment:
+        description: "GitHub Environment used for branch-specific report settings (defaults to selected branch)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -21,6 +31,7 @@ jobs:
     name: Run Cucumber tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: ${{ inputs.report_environment || github.base_ref || github.ref_name }}
 
     steps:
       - name: Check out repository
@@ -43,6 +54,24 @@ jobs:
           -Dbrowser=chrome-headless
           -Denvironment=cicd
 
+      - name: Package reports for email
+        if: always()
+        run: |
+          mkdir -p email-report
+          for path in \
+            target/cucumber-reports \
+            target/surefire-reports \
+            test-output/cucumber-reports \
+            test-output/qmetry-reports \
+            test-output/screenshots \
+            test-output/logs \
+            REPORT_DIR; do
+            if [ -e "$path" ]; then
+              cp -R "$path" email-report/
+            fi
+          done
+          zip -qr cucumber-test-reports.zip email-report
+
       - name: Upload test reports and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,8 +85,57 @@ jobs:
             test-output/screenshots/
             test-output/logs/
             REPORT_DIR/
+            cucumber-test-reports.zip
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Check email configuration
+        id: email-config
+        if: always()
+        env:
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        run: |
+          if [ -n "$SMTP_SERVER" ] && [ -n "$SMTP_PORT" ] \
+            && [ -n "$SMTP_USERNAME" ] && [ -n "$SMTP_PASSWORD" ] \
+            && [ -n "$SMTP_FROM" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Email reports
+        if: always() && steps.email-config.outputs.configured == 'true'
+        continue-on-error: true
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: true
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          from: ${{ secrets.SMTP_FROM }}
+          to: ${{ inputs.report_email || vars.CI_REPORT_EMAIL || 'srikanthgaddamy28@gmail.com' }}
+          subject: "${{ github.workflow }} run #${{ github.run_number }} - ${{ job.status }}"
+          body: |
+            The GitHub Actions test run has completed.
+
+            Download the attached cucumber-test-reports.zip for the generated reports and diagnostics.
+            The run and downloadable GitHub artifact are also available here:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          attachments: cucumber-test-reports.zip
+
+      - name: Explain email setup when SMTP is missing
+        if: always() && steps.email-config.outputs.configured != 'true'
+        run: |
+          {
+            echo "## Email delivery is not configured"
+            echo ""
+            echo "The report artifact is available above. To email reports, add the SMTP_SERVER, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM repository Actions secrets."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Add report download instructions
         if: always()
@@ -66,5 +144,5 @@ jobs:
             echo "## Test reports"
             echo ""
             echo "Download the **cucumber-test-reports** artifact from this workflow run's **Artifacts** section."
-            echo "It contains the Cucumber HTML/JSON/XML reports, Word reports, screenshots, logs, and Surefire results that were generated."
+            echo "It contains the Cucumber HTML/JSON/XML reports, Word reports, screenshots, logs, Surefire results, and a ZIP copy of generated reports."
           } >> "$GITHUB_STEP_SUMMARY"

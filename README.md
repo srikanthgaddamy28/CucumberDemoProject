@@ -154,6 +154,19 @@ The GitHub Actions workflow runs the smoke suite in headless Chrome on pushes an
 2. Download **cucumber-test-reports** from the run summary's **Artifacts** section.
 3. Extract the archive and open `target/cucumber-reports/overview-features.html` for the Cucumber summary, or review the HTML, JSON, XML, Word, screenshot, log, and Surefire reports in their respective folders.
 
+### Email CI Reports
+The workflow emails `cucumber-test-reports.zip` after each run (including failed test runs) to `srikanthgaddamy28@gmail.com` by default. Configure these repository **Settings → Secrets and variables → Actions → Secrets** before email can be sent:
+
+- `SMTP_SERVER` — for Gmail, `smtp.gmail.com`
+- `SMTP_PORT` — for Gmail, `465`
+- `SMTP_USERNAME` — the Gmail account used to send the email
+- `SMTP_PASSWORD` — a Gmail App Password (not the regular account password)
+- `SMTP_FROM` — the sender address, usually the same as `SMTP_USERNAME`
+
+For Gmail, enable 2-Step Verification and create an App Password in your Google Account security settings. For branch-specific recipients, create a GitHub Environment named after the branch (for example, `main` or `develop`) under **Settings → Environments**, then add the environment variable `CI_REPORT_EMAIL` there. The workflow selects the environment matching the push/PR target branch, or the branch selected for a manual run. You can optionally override the environment using the `report_environment` input.
+
+For a one-time recipient change, open **Actions → CI → Run workflow**, select a branch, and edit **Report recipient email address(es)**; multiple addresses can be comma-separated. This manual email input takes precedence over `CI_REPORT_EMAIL`. The email includes a link to the workflow run, where the artifact can be downloaded if an email provider rejects a large attachment. The workflow must be committed to the default branch before it appears in Actions; changes on another branch appear after that branch's workflow file is pushed and you select that branch when dispatching.
+
 ## 📝 Writing New Tests
 
 ### 1. Add Feature File
