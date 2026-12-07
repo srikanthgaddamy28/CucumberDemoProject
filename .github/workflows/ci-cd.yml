@@ -93,7 +93,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Require email configuration
+      - name: Check email configuration
         id: email-config
         if: always()
         env:
@@ -109,8 +109,7 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::error::Report email was not sent. Configure SMTP_SERVER, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM under Settings > Secrets and variables > Actions."
-            exit 1
+            echo "::warning::Report email was not sent. Configure SMTP_SERVER, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM under Settings > Secrets and variables > Actions."
           fi
 
       - name: Email reports
@@ -133,6 +132,15 @@ jobs:
             The run and downloadable GitHub artifact are also available here:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           attachments: REPORT_DIR.zip
+
+      - name: Explain email setup when SMTP is missing
+        if: always() && steps.email-config.outputs.configured != 'true'
+        run: |
+          {
+            echo "## Email delivery is not configured"
+            echo ""
+            echo "The report artifact was uploaded, but no email was sent. Configure SMTP_SERVER, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM repository Actions secrets to enable email."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Add report download instructions
         if: always()
