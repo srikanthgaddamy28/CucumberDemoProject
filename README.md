@@ -1,8 +1,10 @@
-# SriAI Demo Project - Flipkart Automation
+# SriAI Demo Project - OrangeHRM Automation
 
-A comprehensive Maven-based automation framework for testing Flipkart website using Selenium WebDriver, Cucumber BDD, TestNG, and advanced reporting capabilities.
+A Maven-based automation framework for testing the OrangeHRM demo application using Selenium WebDriver, Cucumber BDD, TestNG, and advanced reporting.
 
-## 🚀 Features
+**Application under test:** https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+
+## Features
 
 - **Selenium WebDriver** integration with automatic driver management
 - **Cucumber BDD** framework for readable test scenarios
@@ -14,7 +16,7 @@ A comprehensive Maven-based automation framework for testing Flipkart website us
 - **Cross-browser Testing** (Chrome, Firefox, Edge)
 - **Parallel Test Execution**
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 SriAIDemoProject/
@@ -39,27 +41,27 @@ SriAIDemoProject/
 └── README.md
 ```
 
-## 🛠️ Prerequisites
+## Prerequisites
 
 - Java 11 or higher
 - Maven 3.6+
 - Chrome/Firefox/Edge browser
 
-## 📦 Dependencies
+## Dependencies
 
 - **Selenium WebDriver** 4.15.0
 - **TestNG** 7.8.0
 - **Cucumber** 7.14.0
 - **Apache POI** 5.2.4 (for Word documents)
-- **WebDriverManager** 5.5.3
+- **WebDriverManager** 6.2.0
 - **Log4j** 2.20.0
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Clone the Repository
 ```bash
 git clone <repository-url>
-cd SriAIDemoProject
+cd CucumberDemoProject_Dev
 ```
 
 ### 2. Install Dependencies
@@ -93,23 +95,24 @@ After test execution, reports are generated in:
 - **Screenshots**: `test-output/screenshots/`
 - **Logs**: `test-output/logs/`
 
-## 🧪 Test Scenarios
+## Test Scenarios
+
+Demo credentials: **Admin / admin123**
 
 ### Smoke Tests (@smoke)
-- Product search functionality
-- Category navigation
-- Product filters
+- Successful login with valid credentials
+- Navigate to PIM module
+- Search for an employee
 
 ### Regression Tests (@regression)
-- Add to cart functionality
-- User login scenarios
-- End-to-end workflows
+- Login with invalid credentials
+- User logout functionality
 
-## 📊 Reporting Features
+## Reporting Features
 
 ### 1. QMetry import
 
-Run the XML suite with `mvn -Dtestng.suite=TestNGRunner.xml test`. Select the Cucumber framework in QMetry automation import and upload `test-output/qmetry-reports/Cucumber.json`. The regression and standalone search runners write `CucumberRegression.json` and `FlipkartSearch.json` respectively.
+Run the XML suite with `mvn -Dtestng.suite=TestNGRunner.xml test`. Select the Cucumber framework in QMetry automation import and upload `test-output/qmetry-reports/Cucumber.json`. The regression and standalone login runners write `CucumberRegression.json` and `OrangeHRMLogin.json` respectively.
 
 ### 2. Word Document Reports
 - Step-by-step test execution documentation
@@ -122,7 +125,7 @@ Run the XML suite with `mvn -Dtestng.suite=TestNGRunner.xml test`. Select the Cu
 - Screenshot on test success (configurable)
 - Organized in timestamped folders
 
-## 🔧 Configuration
+## Configuration
 
 ### Browser Configuration
 Set browser via system property:
@@ -139,13 +142,18 @@ Set browser via system property:
 -Denvironment=cicd       # CI/CD execution
 ```
 
+Base URL is configured in `application.yml` and `ConfigReader`:
+```
+https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+```
+
 ### TestNG Configuration
 Edit `testng.xml` to:
 - Enable/disable test suites
 - Configure parallel execution
 - Set test parameters
 
-## 🚀 CI/CD Pipeline
+## CI/CD Pipeline
 
 The GitHub Actions workflow runs the smoke suite in headless Chrome on pushes and pull requests targeting `main`. You can also start a run from the repository's **Actions** tab using **Run workflow**. Generated reports and diagnostics are uploaded as the `cucumber-test-reports` artifact even when the test step fails.
 
@@ -155,7 +163,7 @@ The GitHub Actions workflow runs the smoke suite in headless Chrome on pushes an
 3. Extract the archive and open `target/cucumber-reports/overview-features.html` for the Cucumber summary, or review the HTML, JSON, XML, Word, screenshot, log, and Surefire reports in their respective folders.
 
 ### Email CI Reports
-The workflow emails `cucumber-test-reports.zip` after each run (including failed test runs) to `srikanthgaddamy28@gmail.com` by default. It contains the generated reports, including Word documents for testcases that ran. The same files are also uploaded as the `cucumber-test-reports` artifact. Configure these repository **Settings → Secrets and variables → Actions → Secrets** before email can be sent. If SMTP settings are missing, the workflow reports a warning and keeps the reports available as an artifact; SMTP delivery errors fail the email step, while report artifacts are uploaded first:
+The workflow emails `cucumber-test-reports.zip` after each run (including failed test runs) to `srikanthgaddamy28@gmail.com` by default. Configure these repository **Settings → Secrets and variables → Actions → Secrets** before email can be sent:
 
 - `SMTP_SERVER` — for Gmail, `smtp.gmail.com`
 - `SMTP_PORT` — for Gmail, `465`
@@ -163,27 +171,23 @@ The workflow emails `cucumber-test-reports.zip` after each run (including failed
 - `SMTP_PASSWORD` — a Gmail App Password (not the regular account password)
 - `SMTP_FROM` — the sender address, usually the same as `SMTP_USERNAME`
 
-For Gmail, enable 2-Step Verification and create an App Password in your Google Account security settings. For branch-specific recipients, create a GitHub Environment named after the branch (for example, `main` or `develop`) under **Settings → Environments**, then add the environment variable `CI_REPORT_EMAIL` there. The workflow selects the environment matching the push/PR target branch, or the branch selected for a manual run. You can optionally override the environment using the `report_environment` input.
-
-For a one-time recipient change, open **Actions → CI → Run workflow**, select a branch, and edit **Report recipient email address(es)**; multiple addresses can be comma-separated. This manual email input takes precedence over `CI_REPORT_EMAIL`. The email includes a link to the workflow run, where the artifact can be downloaded if an email provider rejects a large attachment. The workflow must be committed to the default branch before it appears in Actions; changes on another branch appear after that branch's workflow file is pushed and you select that branch when dispatching.
-
-## 📝 Writing New Tests
+## Writing New Tests
 
 ### 1. Add Feature File
 Create `.feature` file in `src/test/resources/features/`:
 ```gherkin
 Feature: New Feature
   Scenario: New Test Scenario
-    Given I am on the homepage
-    When I perform an action
-    Then I should see expected result
+    Given I am on the OrangeHRM login page
+    When I login with username "Admin" and password "admin123"
+    Then I should be redirected to the dashboard
 ```
 
 ### 2. Implement Step Definitions
 Create step definition class in `src/test/java/com/sri/automation/stepdefinitions/`:
 ```java
-@Given("I am on the homepage")
-public void i_am_on_the_homepage() {
+@Given("I am on the OrangeHRM login page")
+public void i_am_on_the_orangehrm_login_page() {
     // Implementation
 }
 ```
@@ -196,7 +200,7 @@ public class NewPage {
 }
 ```
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -207,27 +211,12 @@ public class NewPage {
 2. **Test Failures**
    - Check screenshots in `test-output/screenshots/`
    - Review logs in `test-output/logs/`
-   - Verify element locators
+   - Verify element locators against the live OrangeHRM demo UI
 
 3. **Report Generation**
    - Ensure proper listeners are configured
    - Check file permissions for report directories
 
-## 📞 Support
-
-For issues and questions:
-1. Check the logs in `test-output/logs/`
-2. Review the Word document reports for detailed step information
-3. Examine screenshots for visual debugging
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch
-3. Add tests for new functionality
-4. Ensure all tests pass
-5. Submit pull request
-
-## 📄 License
+## License
 
 This project is licensed under the MIT License.

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Flipkart Cucumber Runner">
-    <parameter name="cucumber.filter.tags" value="@navigation"/>
+<suite name="OrangeHRM Cucumber Runner">
+    <parameter name="cucumber.filter.tags" 
+    	value="@TC001_Login"/>
     <parameter name="cucumber.publish.enabled" value="false"/>
     <listeners>
         <listener class-name="com.sri.automation.listeners.ScreenshotListener"/>
     </listeners>
-    <test name="Flipkart tagged scenarios">
+    <test name="OrangeHRM tagged scenarios">
         <classes>
             <class name="com.sri.automation.runners.CucumberTestRunner"/>
         </classes>

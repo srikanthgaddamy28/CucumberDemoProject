@@ -35,7 +35,7 @@ public class WordDocumentGenerator {
         XWPFParagraph title = document.createParagraph();
         title.setAlignment(ParagraphAlignment.CENTER);
         XWPFRun titleRun = title.createRun();
-        titleRun.setText("Flipkart Automation Test Report");
+        titleRun.setText("OrangeHRM Automation Test Report");
         titleRun.setBold(true);
         titleRun.setFontSize(18);
         titleRun.setColor("2E74B5");
