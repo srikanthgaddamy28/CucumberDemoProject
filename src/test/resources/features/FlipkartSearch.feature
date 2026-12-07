@@ -6,7 +6,7 @@ Feature: Flipkart Product Search and Navigation
   Background:
     Given I am on the Flipkart homepage
 
-  @smoke @search
+  @smoke @search @TC001_Search
   Scenario: Search for a mobile phone
     When I search for "iPhone 15"
     Then I should see search results for "iPhone 15"
@@ -15,13 +15,13 @@ Feature: Flipkart Product Search and Navigation
     Then I should be redirected to the product details page
     And I should see product information displayed
 
-  @smoke @navigation
+  @smoke @navigation @TC002_navigation
   Scenario: Navigate through product categories
     When I open the Mobiles category
     Then I should be on the mobiles category page
     And I should see mobile phone listings
 
-  @regression @cart
+  @regression @cart @TC003_cart
   Scenario: Add product to cart
     When I search for "Samsung Galaxy S24"
     And I click on the first product
@@ -30,7 +30,7 @@ Feature: Flipkart Product Search and Navigation
     When I click on cart icon
     Then I should see the product in my cart
 
-  @regression @login
+  @regression @login @TC004_login
   Scenario: User login functionality
     When I click on "Login" button
     Then I should see the login modal
@@ -39,7 +39,7 @@ Feature: Flipkart Product Search and Navigation
     And I click on "Login" submit button
     Then I should see login error message for invalid credentials
 
-  @smoke @filters
+  @smoke @filters @TC005_filters
   Scenario: Apply product filters
     When I search for "laptop"
     And I apply price filter "₹20,000 - ₹40,000"
