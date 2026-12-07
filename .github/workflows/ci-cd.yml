@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run Cucumber tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: maven
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run tests and generate reports
+        run: >-
+          mvn --batch-mode --no-transfer-progress clean verify
+          -Pcicd
+          -Dbrowser=chrome-headless
+          -Denvironment=cicd
+
+      - name: Upload test reports and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-test-reports
+          path: |
+            target/cucumber-reports/
+            target/surefire-reports/
+            test-output/cucumber-reports/
+            test-output/qmetry-reports/
+            test-output/screenshots/
+            test-output/logs/
+            REPORT_DIR/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Add report download instructions
+        if: always()
+        run: |
+          {
+            echo "## Test reports"
+            echo ""
+            echo "Download the **cucumber-test-reports** artifact from this workflow run's **Artifacts** section."
+            echo "It contains the Cucumber HTML/JSON/XML reports, Word reports, screenshots, logs, and Surefire results that were generated."
+          } >> "$GITHUB_STEP_SUMMARY"

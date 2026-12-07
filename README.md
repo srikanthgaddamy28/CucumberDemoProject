@@ -147,16 +147,12 @@ Edit `testng.xml` to:
 
 ## 🚀 CI/CD Pipeline
 
-The project includes a GitHub Actions workflow that:
-- Runs tests on multiple browsers
-- Generates and uploads test reports
-- Captures screenshots on failures
-- Deploys reports to GitHub Pages
+The GitHub Actions workflow runs the smoke suite in headless Chrome on pushes and pull requests targeting `main`. You can also start a run from the repository's **Actions** tab using **Run workflow**. Generated reports and diagnostics are uploaded as the `cucumber-test-reports` artifact even when the test step fails.
 
-### Trigger Pipeline
-- Push to `main` or `develop` branch
-- Create pull request to `main`
-- Daily scheduled run at 2 AM
+### Download CI Reports
+1. Open the completed run in the repository's **Actions** tab.
+2. Download **cucumber-test-reports** from the run summary's **Artifacts** section.
+3. Extract the archive and open `target/cucumber-reports/overview-features.html` for the Cucumber summary, or review the HTML, JSON, XML, Word, screenshot, log, and Surefire reports in their respective folders.
 
 ## 📝 Writing New Tests
 
